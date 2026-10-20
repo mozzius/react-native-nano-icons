@@ -3,6 +3,8 @@ import * as ReactDOM from 'react-dom';
 import type { GlyphEntry, NanoGlyphMapInput } from './core/types';
 import type { IconComponent, IconProps } from './types';
 import { shallowEqualColor } from './utils/shallowEqualColor';
+import { areIconPropsEqual } from './utils/iconPropsEqual';
+import { iconAccessibilityProps } from './utils/iconAccessibility';
 import {
   resolveGlyphEntry,
   createCharCache,
@@ -100,7 +102,7 @@ export function createIconSet<GM extends NanoGlyphMapInput>(
       style,
       accessible,
       accessibilityLabel,
-      accessibilityRole = 'image',
+      accessibilityRole,
       accessibilityElementsHidden,
       testID,
       className,
@@ -122,8 +124,19 @@ export function createIconSet<GM extends NanoGlyphMapInput>(
       const inheritColor = color == null && followsTextColor(layers);
       const resolveColor = createLayerColorResolver(color, tintMode, layers);
 
-      const isHidden = accessible === false || accessibilityElementsHidden;
-      const role = accessibilityRole === 'image' ? 'img' : accessibilityRole;
+      const accessibility = iconAccessibilityProps({
+        accessible,
+        accessibilityLabel,
+        accessibilityRole,
+        accessibilityElementsHidden,
+      });
+      const isHidden =
+        accessibility.accessible === false ||
+        accessibility.accessibilityElementsHidden === true;
+      const role =
+        accessibility.accessibilityRole === 'image'
+          ? 'img'
+          : accessibility.accessibilityRole;
 
       return (
         <>
@@ -140,9 +153,7 @@ export function createIconSet<GM extends NanoGlyphMapInput>(
             className={className ? `${ICON_CLASS} ${className}` : ICON_CLASS}
             style={containerStyle}
             role={isHidden ? undefined : role}
-            aria-label={
-              isHidden ? undefined : (accessibilityLabel ?? (name as string))
-            }
+            aria-label={isHidden ? undefined : accessibilityLabel}
             aria-hidden={isHidden || undefined}
             data-testid={testID}>
             {layers.map(([codepoint, srcColor], i) => (
@@ -161,13 +172,7 @@ export function createIconSet<GM extends NanoGlyphMapInput>(
         </>
       );
     },
-    (prev, next) =>
-      prev.name === next.name &&
-      prev.size === next.size &&
-      prev.style === next.style &&
-      prev.className === next.className &&
-      prev.tintMode === next.tintMode &&
-      shallowEqualColor(prev.color, next.color)
+    areIconPropsEqual
   );
 
   Icon.displayName = `NanoIcon(${fontBasename})`;
