@@ -210,6 +210,8 @@ export default function App() {
 
 Icons without an `accessibilityLabel` are decorative, so screen readers skip them. Give a standalone icon a label, e.g. `<Icon name="heart" accessibilityLabel="Save" />`, to have it read as an image.
 
+An icon is `size` high and as wide as its glyph. To line up icons of different widths, e.g. in a list, give them `frame="square"`: each icon then takes a `size` × `size` box with the glyph fitted and centered.
+
 See [all `<Icon>` props](#props).
 
 > [!NOTE]
@@ -363,7 +365,7 @@ The icons add an `@font-face` rule with `font-display: block` and a font preload
 
 ### Styling with CSS
 
-- **Size:** without `size`, an icon is `1em` tall and follows the CSS `font-size`; its width keeps the icon's proportions. `size` sets it in px.
+- **Size:** without `size`, an icon is `1em` tall and follows the CSS `font-size`; its width keeps the icon's proportions, or equals its height with `frame="square"`. `size` sets it in px.
 - **Color:** without `color`, an icon drawn only in black or `currentColor` follows the CSS `color`. Other icons keep their colors.
 - **`className`:** added to the icon's `<span class="nano-icon">`. The library's own rules have zero specificity, so any class overrides them.
 - **`style`:** React Native styles are converted to CSS, including arrays, `transform` arrays, `marginHorizontal` / `paddingVertical` and `*Start` / `*End`.
@@ -531,6 +533,7 @@ The component returned by [`createNanoIconSet()`](#createnanoiconset).
 | `color`              | `ColorValue \| ColorValue[]` | Glyphmap defaults | Single color applied to all layers, or per-layer color array. If the array is shorter than the number of layers, the last color is repeated. |
 | `tintMode`           | `'all' \| 'currentColor'`    | `'all'`           | Which layers `color` applies to: every layer, or only those drawn with `currentColor` (an icon without any keeps its original colors).                             |
 | `allowFontScaling`   | `boolean`                    | `true`            | Whether the icon size respects the system accessibility font scale.                                                       |
+| `frame`              | `'fit-glyph' \| 'square'`    | `'fit-glyph'`     | The box the icon is drawn in. `'fit-glyph'`: `size` high and as wide as the glyph (default font behavior). `'square'`: `size` high and wide, with the glyph fitted and centered, like `resizeMode="contain"`. |
 | `style`              | `StyleProp<ViewStyle>`       | `undefined`       | Style applied to the icon container.                                                                                                         |
 | `className` | `string` | `undefined` | Web only. Added to the container element next to `nano-icon`. |
 | `accessible`         | `boolean`                    | `false` without a label | Set `true` to expose an icon without a label to screen readers.                                                                     |
